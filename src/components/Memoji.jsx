@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 const FRAME_COUNT = 88;
-const DURATION = 1450;
 const frameUrl = (frame) => `/memoji/memoji_${String(frame).padStart(5, '0')}.png`;
 
 // Keep one shared cache, including during React StrictMode's development checks.
@@ -19,8 +18,9 @@ function preloadFrames() {
 }
 
 // Companion tutorial: https://www.youtube.com/watch?v=UmQOOh8hU-g
-// Canvas plays the PNGs; CSS moves and scales the whole Memoji between pages.
-export default function Memoji({ isWild }) {
+// App's GSAP timeline moves the Memoji and tells this canvas which frame to draw.
+const Memoji = forwardRef(function Memoji({ isWild }, ref) {
+  const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const imagesRef = useRef([]);
   const currentFrame = useRef(isWild ? FRAME_COUNT - 1 : 0);
@@ -28,6 +28,26 @@ export default function Memoji({ isWild }) {
   const [reducedMotion, setReducedMotion] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
+
+  function drawFrame(frame) {
+    const index = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(frame)));
+    currentFrame.current = index;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.dataset.frame = String(index);
+    const image = imagesRef.current[index];
+    const context = canvas.getContext('2d');
+    if (!image || !context) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  }
+
+  // Expose just what the parent timeline needs, without re-rendering every frame.
+  useImperativeHandle(ref, () => ({
+    get element() { return containerRef.current; },
+    get frame() { return currentFrame.current; },
+    drawFrame,
+  }), []);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,7 +62,8 @@ export default function Memoji({ isWild }) {
     preloadFrames().then((images) => {
       if (cancelled) return;
       imagesRef.current = images;
-      setReady(true);
+      drawFrame(currentFrame.current);
+      setReady(Boolean(canvasRef.current?.getContext('2d')));
     }).catch(() => {
       // The ordinary image remains visible if a frame cannot load.
       if (!cancelled) setReady(false);
@@ -50,48 +71,13 @@ export default function Memoji({ isWild }) {
     return () => { cancelled = true; };
   }, [reducedMotion]);
 
-  useEffect(() => {
-    const target = isWild ? FRAME_COUNT - 1 : 0;
-    if (!ready || reducedMotion) {
-      currentFrame.current = target;
-      return;
-    }
-
-    const canvas = canvasRef.current;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const startFrame = currentFrame.current;
-    const startTime = performance.now();
-    let animationId;
-
-    function draw(frame) {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(imagesRef.current[frame], 0, 0, canvas.width, canvas.height);
-      currentFrame.current = frame;
-      canvas.dataset.frame = String(frame);
-    }
-
-    function animate(now) {
-      const progress = Math.min((now - startTime) / DURATION, 1);
-      draw(Math.round(startFrame + (target - startFrame) * progress));
-      if (progress < 1) animationId = requestAnimationFrame(animate);
-    }
-
-    draw(startFrame);
-    if (startFrame !== target) animationId = requestAnimationFrame(animate);
-    // Cancel the previous run when navigating quickly or unmounting.
-    return () => cancelAnimationFrame(animationId);
-  }, [isWild, ready, reducedMotion]);
-
   const showCanvas = ready && !reducedMotion;
   return (
-    <div
-      className={`memoji${isWild ? ' memoji--bottom' : ''}`}
-      style={{ '--transition-duration': `${DURATION}ms` }}
-      aria-hidden="true"
-    >
+    <div ref={containerRef} className="memoji" aria-hidden="true">
       <img src={frameUrl(isWild ? FRAME_COUNT - 1 : 0)} alt="" hidden={showCanvas} />
       <canvas ref={canvasRef} width="600" height="467" hidden={!showCanvas} />
     </div>
   );
-}
+});
+
+export default Memoji;
