@@ -79,7 +79,7 @@ body::before {
   text-decoration: none;
   transition: transform 160ms ease, border-color 160ms ease;
 }
-.link-card:hover { transform: translateY(-2px); border-color: #fff; }
+.link-card:hover { border-color: #fff; }
 .link-card:active { transform: translateY(0); }
 a:focus-visible { outline: 3px solid #ffd705; outline-offset: 5px; }
 h1:focus { outline: none; }
@@ -104,7 +104,7 @@ h1:focus { outline: none; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 12px;
   color: #d6d6d6;
   text-decoration: none;
@@ -137,14 +137,20 @@ h1:focus { outline: none; }
   z-index: 2;
   width: 235px;
   transform: translateX(-50%);
+  transform-origin: 50% 0%;
   filter: grayscale(1);
   pointer-events: none;
-  transition: top var(--transition-duration) ease-in-out,
-    width var(--transition-duration) ease-in-out,
-    filter var(--transition-duration) ease-in-out;
 }
 .memoji img, .memoji canvas { display: block; width: 100%; height: auto; }
-.memoji--bottom { top: calc(100% - 194px); width: 455px; filter: grayscale(0); }
+
+.site-shell[data-transition='exiting'] .memoji,
+.site-shell[data-transition='entering'] .memoji { will-change: transform, filter; }
+.site-shell[data-transition='exiting'] .page-content,
+.site-shell[data-transition='entering'] .page-content { will-change: opacity, transform; }
+
+@media (hover: hover) and (pointer: fine) {
+  .link-card:hover { transform: translateY(-2px); }
+}
 
 @media (max-width: 360px) {
   .page { padding-inline: 22px; }
