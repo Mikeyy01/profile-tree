@@ -23,11 +23,22 @@ export default function App() {
   const shellRef = useRef(null);
   const contentRef = useRef(null);
   const memojiRef = useRef(null);
+  const bottomRestRef = useRef(null);
   const timelineRef = useRef(null);
   const previousPath = useRef(location.pathname);
   const latestPath = useRef(location.pathname);
   latestPath.current = location.pathname;
   const isWild = location.pathname === '/wild-vision';
+
+  // CSS sizes this resting area to the phone's available height.
+  function getRestingPose(wild) {
+    const avatar = memojiRef.current.element;
+    const bottomRest = bottomRestRef.current;
+    return {
+      y: wild ? bottomRest.offsetTop - avatar.offsetTop : 0,
+      scale: wild ? bottomRest.offsetWidth / avatar.offsetWidth : 1,
+    };
+  }
 
   useEffect(() => {
     const queries = [
@@ -44,8 +55,8 @@ export default function App() {
     const content = contentRef.current;
     const memoji = memojiRef.current;
     const avatar = memoji.element;
-    const destinationY = () => isWild ? shell.offsetHeight - 255 : 0;
-    const destinationScale = isWild ? 455 / 235 : 1;
+    const destinationY = () => getRestingPose(isWild).y;
+    const destinationScale = () => getRestingPose(isWild).scale;
     const finalFilter = `grayscale(${isWild ? 0 : 1}) blur(0px)`;
     const targetFrame = isWild ? 87 : 0;
     const changedPage = previousPath.current !== location.pathname;
@@ -55,7 +66,7 @@ export default function App() {
     timelineRef.current?.kill();
 
     function finish() {
-      gsap.set(avatar, { y: destinationY(), scale: destinationScale, rotation: 0, filter: finalFilter, autoAlpha: 1 });
+      gsap.set(avatar, { ...getRestingPose(isWild), rotation: 0, filter: finalFilter, autoAlpha: 1 });
       content.inert = false;
       shell.dataset.transition = 'idle';
       content.querySelector('h1')?.focus({ preventScroll: true });
@@ -94,7 +105,6 @@ export default function App() {
     timeline.set(avatar, { autoAlpha: 0 }, 0.46);
     timeline.call(() => {
       setDisplayLocation(location);
-      window.scrollTo(0, 0);
       shell.dataset.transition = 'entering';
     }, [], 0.47);
     timeline.set(avatar, {
@@ -131,9 +141,7 @@ export default function App() {
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       if (timelineRef.current?.isActive()) return;
-      gsap.set(memojiRef.current.element, {
-        y: latestPath.current === '/wild-vision' ? shellRef.current.offsetHeight - 255 : 0,
-      });
+      gsap.set(memojiRef.current.element, getRestingPose(latestPath.current === '/wild-vision'));
     });
     observer.observe(shellRef.current);
     return () => observer.disconnect();
@@ -143,7 +151,6 @@ export default function App() {
     document.title = displayLocation.pathname === '/wild-vision'
       ? 'Wild Vision | Michael Aslanidis'
       : 'Michael Aslanidis | Web Designer & Video Editor';
-    window.scrollTo(0, 0);
     if (shellRef.current.dataset.transition === 'idle') {
       contentRef.current.querySelector('h1')?.focus({ preventScroll: true });
     }
@@ -151,6 +158,7 @@ export default function App() {
 
   return (
     <div ref={shellRef} className="site-shell">
+      <div ref={bottomRestRef} className="memoji-bottom-rest" aria-hidden="true" />
       <Memoji ref={memojiRef} isWild={isWild} />
       <div ref={contentRef} className="page-content">
         <Routes location={displayLocation}>
