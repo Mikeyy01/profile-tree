@@ -96,7 +96,7 @@ h1:focus { outline: none; }
 }
 .link-card--text { grid-template-columns: minmax(0, 1fr) 22px; font-size: 23px; text-align: left; padding-inline: 23px 16px; }
 
-.wild-page { padding-top: 60px; padding-bottom: 170px; }
+.wild-page { padding-top: 60px; padding-bottom: 150px; }
 .back-link {
   position: absolute;
   top: 14px;
@@ -119,13 +119,14 @@ h1:focus { outline: none; }
   font-weight: 900;
   font-stretch: 75%;
   letter-spacing: -2px;
+  word-spacing: 5px;
 }
 .wild-tagline { margin-top: 34px; font-size: 16px; font-weight: 700; }
 .wild-intro { max-width: 310px; margin: 18px auto 0; font-size: 15px; line-height: 1.12; }
 .benefits { margin-top: 36px; font-size: 15px; font-weight: 700; }
 .benefits h2 { font-size: 16px; line-height: 1.3; }
 .benefits ul { padding-left: 19px; margin: 14px 0 0; line-height: 1.6; }
-.wild-contact { margin-top: 54px; }
+.wild-contact { margin-top: 24px; }
 .wild-contact p { margin-bottom: 12px; text-align: center; font-size: 15px; font-weight: 700; }
 
 /* A single Memoji stays mounted while React Router swaps the pages. */
