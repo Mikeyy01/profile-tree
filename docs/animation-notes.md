@@ -28,4 +28,4 @@ The app uses `100dvh` for the visible viewport and includes iPhone safe-area pad
 
 A hidden `.memoji-bottom-rest` box reserves the bottom crop. The GSAP timeline measures its position and width instead of using a fixed 874px screen height. A resize observer updates the resting pose when the available height changes, and the animation remeasures its final position on completion.
 
-Checked both pages in Chrome at 320×480, 375×548, 390×663, 390×740, 393×780, and 430×844 portrait sizes, plus 667×320 and 844×390 landscape sizes. Checked both transition directions, changing height during a transition, visible links, bottom crop, and disabled scrolling. Testing on a physical iPhone or Android device is still on the README checklist.
+Checked both pages in Chrome at 320×480, 375×548, 390×663, 390×740, 393×780, and 430×844 portrait sizes, plus 667×320 and 844×390 landscape sizes. Checked both transition directions, changing height during a transition, visible links, bottom crop, and disabled scrolling. Mobile testing is marked complete in the README, which also includes the supplied phone recording.

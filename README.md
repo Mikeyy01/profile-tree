@@ -1,3 +1,11 @@
+## Preview
+
+https://github.com/user-attachments/assets/74933f39-7c3d-4576-8865-dad4283e4a2a
+
+## Live website
+
+[profile-tree-orpin.vercel.app](https://profile-tree-orpin.vercel.app/)
+
 ## Run locally
 
 npm install
@@ -13,5 +21,5 @@ Use `npm run build` to create the production build.
 - [x] Build the Wild Vision screen and connect them via router.
 - [x] Place the Memoji in both resting positions and check the bottom crop.
 - [x] Preload the PNG frames and animate the transition in both directions.
-- [ ] Test on phone
+- [x] Test on phone
 - [x] Host
