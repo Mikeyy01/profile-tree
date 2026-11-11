@@ -23,7 +23,14 @@
 }
 
 * { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; min-width: 280px; }
+#root {
+  height: 100svh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+}
 a { color: inherit; }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
@@ -41,17 +48,19 @@ body::before {
   position: relative;
   isolation: isolate;
   width: min(100%, 440px);
-  min-height: max(874px, 100svh);
+  height: 100%;
+  container-type: size;
   margin: 0 auto;
   overflow: hidden;
 }
 
+.page-content { height: 100%; }
 .page { padding-inline: 30px; }
-.profile-page { padding-top: 225px; padding-bottom: 90px; }
+.profile-page { padding-top: clamp(180px, 25.7cqh, 225px); }
 .profile-heading { text-align: center; }
 .profile-heading h1 {
   color: #ffd705;
-  font-size: 64px;
+  font-size: clamp(52px, 7.3cqh, 64px);
   font-weight: 900;
   font-stretch: 75%;
   line-height: .79;
@@ -59,13 +68,13 @@ body::before {
   letter-spacing: -2px;
 }
 .profile-heading p { margin-top: 12px; font-size: 15px; font-weight: 500; }
-.profile-links { display: grid; gap: 18px; margin-top: 22px; }
+.profile-links { display: grid; gap: clamp(10px, 2cqh, 18px); margin-top: 22px; }
 .link-card {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) 22px;
   align-items: center;
   gap: 10px;
-  min-height: 62px;
+  min-height: clamp(50px, 7cqh, 62px);
   padding: 10px 16px;
   border: 1px solid #c2c2c2;
   border-radius: 12px;
@@ -96,10 +105,19 @@ h1:focus { outline: none; }
 }
 .link-card--text { grid-template-columns: minmax(0, 1fr) 22px; font-size: 23px; text-align: left; padding-inline: 23px 16px; }
 
-.wild-page { padding-top: 60px; padding-bottom: 150px; }
+.wild-page {
+  --memoji-peek: clamp(144px, 22cqh, 194px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: clamp(44px, 6.8cqh, 60px);
+  padding-bottom: calc(var(--memoji-peek) + 12px);
+}
 .back-link {
   position: absolute;
-  top: 14px;
+  top: 4px;
   left: 30px;
   display: inline-flex;
   align-items: center;
@@ -111,37 +129,46 @@ h1:focus { outline: none; }
 }
 .back-link:hover { color: #fff; }
 .wild-heading { text-align: center; }
-.wild-logo { width: 141px; height: 139px; object-fit: contain; margin: 0 auto; }
+.wild-logo { width: clamp(90px, 14cqh, 141px); height: clamp(90px, 14cqh, 139px); object-fit: contain; margin: 0 auto; }
 .wild-heading h1 {
   margin-top: -6px;
-  font-size: 64px;
+  font-size: clamp(48px, 7.3cqh, 64px);
   line-height: 1;
   font-weight: 900;
   font-stretch: 75%;
   letter-spacing: -2px;
   word-spacing: 5px;
 }
-.wild-tagline { margin-top: 34px; font-size: 16px; font-weight: 700; }
-.wild-intro { max-width: 310px; margin: 18px auto 0; font-size: 15px; line-height: 1.12; }
-.benefits { margin-top: 36px; font-size: 15px; font-weight: 700; }
+.wild-tagline { margin-top: clamp(14px, 3cqh, 26px); font-size: 16px; font-weight: 700; }
+.wild-intro { max-width: 310px; margin: 12px auto 0; font-size: 15px; line-height: 1.12; }
+.benefits { font-size: 15px; font-weight: 700; }
 .benefits h2 { font-size: 16px; line-height: 1.3; }
-.benefits ul { padding-left: 19px; margin: 14px 0 0; line-height: 1.6; }
-.wild-contact { margin-top: 24px; }
+.benefits ul { padding-left: 19px; margin: 10px 0 0; line-height: 1.5; }
 .wild-contact p { margin-bottom: 12px; text-align: center; font-size: 15px; font-weight: 700; }
 
 /* A single Memoji stays mounted while React Router swaps the pages. */
 .memoji {
   position: absolute;
-  top: 61px;
+  top: clamp(32px, 7cqh, 61px);
   left: 50%;
   z-index: 2;
-  width: 235px;
+  width: clamp(180px, 26.9cqh, 235px);
   transform: translateX(-50%);
   transform-origin: 50% 0%;
   filter: grayscale(1);
   pointer-events: none;
 }
 .memoji img, .memoji canvas { display: block; width: 100%; height: auto; }
+
+/* A hidden measurement box keeps the animation aligned with the reserved space. */
+.memoji-bottom-rest {
+  position: absolute;
+  bottom: 0;
+  width: clamp(300px, 52cqh, 455px);
+  height: clamp(144px, 22cqh, 194px);
+  visibility: hidden;
+  pointer-events: none;
+}
 
 .site-shell[data-transition='exiting'] .memoji,
 .site-shell[data-transition='entering'] .memoji { will-change: transform, filter; }
@@ -154,12 +181,77 @@ h1:focus { outline: none; }
 
 @media (max-width: 360px) {
   .page { padding-inline: 22px; }
-  .profile-heading h1 { font-size: 58px; }
-  .wild-heading h1 { font-size: 57px; }
+  .profile-heading h1 { font-size: min(58px, 7.3cqh); }
+  .wild-heading h1 { font-size: min(57px, 7.3cqh); }
   .benefits { font-size: 14px; }
   .link-card { padding-inline: 12px; gap: 7px; font-size: 20px; }
   .link-card--featured { font-size: 14px; }
   .link-card--text { font-size: 21px; }
+}
+
+/* Short iPhones, including the space occupied by Safari's browser bars. */
+@container (max-height: 780px) {
+  .page { padding-inline: 22px; }
+  .profile-page { padding-top: clamp(118px, 24cqh, 170px); }
+  .profile-heading h1 { font-size: clamp(44px, 8cqh, 58px); }
+  .profile-heading p { margin-top: 8px; font-size: 13px; }
+  .profile-links { gap: clamp(8px, 1.7cqh, 12px); margin-top: 16px; }
+  .link-card { min-height: clamp(44px, 7.6cqh, 56px); padding: 6px 12px; grid-template-columns: 30px minmax(0, 1fr) 18px; gap: 7px; font-size: 20px; }
+  .link-card__icon { width: 30px; height: 30px; }
+  .link-card__arrow { width: 18px; height: 18px; }
+  .link-card--featured { font-size: 14px; }
+  .link-card--text { grid-template-columns: minmax(0, 1fr) 18px; font-size: 20px; }
+  .memoji { top: clamp(16px, 4cqh, 28px); width: clamp(140px, 27cqh, 188px); }
+  .memoji-bottom-rest { width: clamp(260px, 45cqh, 350px); height: clamp(130px, 24cqh, 180px); }
+  .wild-page { --memoji-peek: clamp(130px, 24cqh, 180px); padding-top: 44px; gap: 10px; }
+  .wild-logo { width: 64px; height: 64px; }
+  .wild-heading h1 { margin-top: 0; font-size: 44px; }
+  .wild-tagline { margin-top: 10px; font-size: 14px; }
+  .wild-intro { margin-top: 8px; font-size: 13px; line-height: 1.15; }
+  .benefits, .benefits h2 { font-size: 13px; }
+  .benefits ul { margin-top: 8px; line-height: 1.4; }
+  .wild-contact p { margin-bottom: 8px; font-size: 13px; }
+}
+
+@container (max-height: 600px) {
+  .wild-page { gap: 8px; }
+  .wild-logo { width: 44px; height: 44px; }
+  .wild-heading h1 { font-size: 36px; }
+  .wild-tagline { margin-top: 6px; font-size: 13px; }
+  .wild-intro { margin-top: 6px; font-size: 12px; }
+  .benefits, .benefits h2 { font-size: 12px; }
+  .benefits ul { margin-top: 6px; line-height: 1.35; }
+  .wild-contact p { margin-bottom: 6px; font-size: 12px; }
+}
+
+/* Older small iPhones with both browser bars visible. */
+@container (max-height: 520px) {
+  .profile-page { padding-top: 100px; }
+  .profile-heading h1 { font-size: 40px; }
+  .profile-links { margin-top: 12px; gap: 6px; }
+  .memoji { top: 8px; width: 120px; }
+  .memoji-bottom-rest { width: 210px; height: 100px; }
+  .wild-page { --memoji-peek: 100px; gap: 6px; }
+  .wild-logo { width: 32px; height: 32px; }
+  .wild-heading h1 { font-size: 32px; }
+  .wild-tagline, .wild-intro { margin-top: 4px; }
+  .benefits ul { margin-top: 4px; line-height: 1.25; }
+}
+
+/* Use the extra width after rotating a phone, keeping every link in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .site-shell { width: min(100%, 900px); }
+}
+
+@container (min-width: 500px) and (max-height: 500px) {
+  .profile-page { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 16px 22px; align-items: center; }
+  .profile-heading { padding-top: 90px; }
+  .profile-links { margin-top: 0; }
+  .memoji { left: 25%; top: 10cqh; width: 130px; }
+  .wild-page { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: 1fr auto; gap: 10px 22px; padding: 44px 22px 12px; }
+  .wild-heading { grid-column: 1; grid-row: 1; }
+  .benefits { grid-column: 2; grid-row: 1; align-self: center; }
+  .wild-contact { grid-column: 2; grid-row: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

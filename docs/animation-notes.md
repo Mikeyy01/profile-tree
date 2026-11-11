@@ -22,4 +22,10 @@ For phones, movement uses transforms instead of changing layout dimensions each 
 
 This project reads the screen and reduced-motion preferences with the browser's `matchMedia`, and uses `useGSAP` to manage the animation lifecycle. The two video tutorials supplement the React playlist; their entire example projects are not copied here.
 
-Phone-sized Chrome layouts have been checked. Testing on a physical iPhone or Android device is still on the README checklist.
+## Fitting the phone screen
+
+The app uses `100dvh` for the visible viewport and includes iPhone safe-area padding. Document scrolling and overscroll are disabled. CSS container queries tighten the layout based on the space remaining inside the screen, including shorter browser-bar layouts. Landscape uses two columns. Links keep a minimum 44px touch target.
+
+A hidden `.memoji-bottom-rest` box reserves the bottom crop. The GSAP timeline measures its position and width instead of using a fixed 874px screen height. A resize observer updates the resting pose when the available height changes, and the animation remeasures its final position on completion.
+
+Checked both pages in Chrome at 320×480, 375×548, 390×663, 390×740, 393×780, and 430×844 portrait sizes, plus 667×320 and 844×390 landscape sizes. Checked both transition directions, changing height during a transition, visible links, bottom crop, and disabled scrolling. Testing on a physical iPhone or Android device is still on the README checklist.
