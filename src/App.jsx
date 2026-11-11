@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ProfilePage from './pages/ProfilePage';
 import WildVisionPage from './pages/WildVisionPage';
+import Memoji from './components/Memoji';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -16,6 +17,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
+      <Memoji isWild={pathname === '/wild-vision'} />
       <Routes>
         <Route path="/" element={<ProfilePage />} />
         <Route path="/wild-vision" element={<WildVisionPage />} />
