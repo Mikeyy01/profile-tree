@@ -31,7 +31,6 @@ export default function WildVisionPage() {
         <p>You create. We handle the rest.</p>
         <LinkCard label="Let’s Work Together" href={wildVisionUrl} featured />
       </div>
-      <img className="wild-avatar" src="/memoji/memoji_00087.png" alt="" />
     </main>
   );
 }

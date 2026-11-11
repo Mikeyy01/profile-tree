@@ -5,7 +5,6 @@ import { profileLinks } from '../data/links';
 export default function ProfilePage() {
   return (
     <main className="profile-page page">
-      <img className="profile-avatar" src="/assets/profile-memoji.png" alt="" />
       <header className="profile-heading">
         <h1 tabIndex={-1}>Michael<br />Aslanidis</h1>
         <p>Web Designer &amp; Video Editor</p>

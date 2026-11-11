@@ -26,6 +26,7 @@
 body { margin: 0; min-width: 280px; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
 h1, h2, p { margin: 0; }
 
 body::before {
@@ -47,7 +48,6 @@ body::before {
 
 .page { padding-inline: 30px; }
 .profile-page { padding-top: 225px; padding-bottom: 90px; }
-.profile-avatar { position: absolute; width: 142px; height: 141px; left: calc(50% - 71px); top: 76px; }
 .profile-heading { text-align: center; }
 .profile-heading h1 {
   color: #ffd705;
@@ -127,7 +127,23 @@ h1:focus { outline: none; }
 .benefits ul { padding-left: 19px; margin: 14px 0 0; line-height: 1.6; }
 .wild-contact { margin-top: 54px; }
 .wild-contact p { margin-bottom: 12px; text-align: center; font-size: 15px; font-weight: 700; }
-.wild-avatar { position: absolute; width: 455px; max-width: none; left: 50%; top: calc(100% - 194px); transform: translateX(-50%); pointer-events: none; }
+
+/* A single Memoji stays mounted while React Router swaps the pages. */
+.memoji {
+  position: absolute;
+  top: 61px;
+  left: 50%;
+  z-index: 2;
+  width: 235px;
+  transform: translateX(-50%);
+  filter: grayscale(1);
+  pointer-events: none;
+  transition: top var(--transition-duration) ease-in-out,
+    width var(--transition-duration) ease-in-out,
+    filter var(--transition-duration) ease-in-out;
+}
+.memoji img, .memoji canvas { display: block; width: 100%; height: auto; }
+.memoji--bottom { top: calc(100% - 194px); width: 455px; filter: grayscale(0); }
 
 @media (max-width: 360px) {
   .page { padding-inline: 22px; }
