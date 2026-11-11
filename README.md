@@ -14,4 +14,4 @@ Use `npm run build` to create the production build.
 - [x] Place the Memoji in both resting positions and check the bottom crop.
 - [x] Preload the PNG frames and animate the transition in both directions.
 - [ ] Test on phone
-- [ ] Host
+- [x] Host
